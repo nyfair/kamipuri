@@ -72,9 +72,10 @@ console.error = function () {
 <script src="js/app.min.js"></script>
 <script>
 /* ---- Fake Server ---- */
+var bootCharas = ['AKINA_DEFAULT'];
 (function () {
   var base = {
-    boot: { maintenance: false, pre_registration: false, charas: ['AKINA_DEFAULT'], story_event: false },
+    boot: { maintenance: false, pre_registration: false, story_event: false, charas: bootCharas },
     server: { date: '2026-11-19 20:00:00', timestamp: 0, error_level: 0, error_page_id: 0 },
     user_data: {}, user: {}, profile: {}, quest: { story: [], group: [], stage: [] },
     shop: { list: [] }, chara: {}, panel: { board: [] }, notice: {},
@@ -130,10 +131,22 @@ window.onload = function () {
     try { this.storyPlayer && this.storyPlayer.stopSe(); } catch (e) {}
     game.state.start('Title');
   };
-  var s = document.createElement('script');
-  s.src = 'js/main.js';
-  s.onload = waitForTitle;
-  document.body.appendChild(s);
+  fetch('getCharaGroup.json').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (g) {
+    var ids = ((g.body && g.body.chara && g.body.chara.group) || [])
+      .map(function (x) { return x.res_id; }).filter(Boolean);
+    if (ids.length) {
+      bootCharas.length = 0;
+      Array.prototype.push.apply(bootCharas, ids);
+    }
+  }).catch(function () {}).then(function () {
+    var s = document.createElement('script');
+    s.src = 'js/main.js';
+    s.onload = waitForTitle;
+    document.body.appendChild(s);
+  });
 };
 
 function waitForTitle() {
@@ -167,15 +180,18 @@ function loadStoryList() {
     return r.text();
   }).then(function (t) {
     var ids = t.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-    var groups = { main: [], chara: [], event: [], episode: [] };
+    var groups = { main: [], chara: [], event: [], episode: [], frame: [], notice: [] };
     ids.forEach(function (id) {
       var g = id.split('/')[0];
       if (g.indexOf('main') === 0) groups.main.push(id);
-      else if (g.indexOf('ev') === 0) groups.event.push(id);
-      else if (g.indexOf('memory') === 0) groups.episode.push(id);
+      else if (g.indexOf('ev') === 0 || g.indexOf('event') === 0) groups.event.push(id);
+      else if (g.indexOf('memory') === 0 || g.indexOf('adv') === 0) groups.episode.push(id);
+      else if (g.indexOf('frame') === 0 || g.indexOf('other3') === 0) groups.frame.push(id);
+      else if (g.indexOf('notice') === 0 || g.indexOf('kokuchi') === 0) groups.notice.push(id);
       else groups.chara.push(id);
     });
-    var labels = { main: 'メインストーリー', chara: '姫神ストーリー', event: 'イベントストーリー', episode: '絆の証ストーリー' };
+    var labels = { main: 'メインストーリー', chara: '姫神ストーリー', event: 'イベントストーリー',
+                   episode: '絆の証ストーリー', frame: 'フレームストーリー', notice: '告知劇場' };
     var sel = document.getElementById('story-list');
     sel.addEventListener('change', function () {
       var v = sel.value;
@@ -183,7 +199,7 @@ function loadStoryList() {
       if (v.indexOf('@webp:') === 0) showStand(v.slice(6));
       else playScript(v);
     });
-    ['main', 'chara', 'event', 'episode'].forEach(function (key) {
+    ['main', 'chara', 'event', 'episode', 'frame', 'notice'].forEach(function (key) {
       if (!groups[key].length) return;
       var og = document.createElement('optgroup');
       og.label = labels[key] + ' (' + groups[key].length + ')';

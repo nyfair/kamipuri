@@ -33,7 +33,9 @@
         { "sys_id": 29, "res_id": "MOMO_DEFAULT", "name": "長宗我部モモ", "full_name": "気さくな小悪魔" },
         { "sys_id": 30, "res_id": "SHION_DEFAULT", "name": "島津シオン", "full_name": "気高き姫君" },
         { "sys_id": 31, "res_id": "RIKO_SWIM", "name": "上杉リコ", "full_name": "渚のレディ" },
-        { "sys_id": 32, "res_id": "MIKI_SWIM", "name": "武田ミキ", "full_name": "真夏の純情" }
+        { "sys_id": 32, "res_id": "MIKI_SWIM", "name": "武田ミキ", "full_name": "真夏の純情" },
+        { "sys_id": 33, "res_id": "YURI_YUKATA", "name": "真田ユリ", "full_name": "夏色の甘え上手" },
+        { "sys_id": 34, "res_id": "RIKA_YUKATA", "name": "直江リカ", "full_name": "浴衣に咲く笑顔" }
       ]
     }
   }
